@@ -6,6 +6,6 @@ apps/docs/.vitepress/cache
 apps/docs/.vitepress/dist
 
 # Raw downloads and converted fixture files. The scripts rebuild them.
-fixtures/.cache
+fixtures/tardis
 fixtures/data
 screenshot.png

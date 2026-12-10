@@ -24,7 +24,7 @@ jobs:
       # The key changes when the fixture list changes.
       - uses: actions/cache@v4
         with:
-          path: fixtures/.cache
+          path: fixtures/tardis
           key: tardis-${{ hashFiles('fixtures/fixtures.json') }}
           restore-keys: tardis-
       - run: pnpm fixtures

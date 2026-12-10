@@ -1,5 +1,5 @@
 import { createReadStream, createWriteStream, existsSync, mkdirSync, closeSync, openSync, renameSync, writeSync, readFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -8,7 +8,10 @@ import { createGunzip } from 'node:zlib'
 import { HEADER_BYTES, RECORD_BYTES, writeHeader, type Kind } from '../packages/core/src/format.ts'
 
 export const ROOT = join(import.meta.dirname, '..')
-export const CACHE_DIR = join(ROOT, 'fixtures/.cache')
+// Raw Tardis downloads. Both folders are gitignored. To work without internet,
+// copy them in from another machine. The scripts use whatever is already there.
+export const CACHE_DIR = join(ROOT, 'fixtures/tardis')
+// Converted binary files, what the demo and tests read.
 export const DATA_DIR = join(ROOT, 'fixtures/data')
 
 export interface Slice {
@@ -36,8 +39,9 @@ export function cachePath(f: Fixture, type: DataType): string {
   return join(CACHE_DIR, f.exchange, type, f.date, `${f.symbol}.csv.gz`)
 }
 
-// Downloads once. A partial file from a stopped run is never used because we
-// write to .part and rename at the end.
+// Uses the file in CACHE_DIR when it is there, else downloads it once. A
+// partial file from a stopped run is never used because we write to .part and
+// rename at the end.
 export async function download(f: Fixture, type: DataType): Promise<string> {
   const path = cachePath(f, type)
   if (existsSync(path)) return path
@@ -45,8 +49,14 @@ export async function download(f: Fixture, type: DataType): Promise<string> {
   const url = `https://datasets.tardis.dev/v1/${f.exchange}/${type}/${y}/${m}/${d}/${f.symbol}.csv.gz`
   mkdirSync(dirname(path), { recursive: true })
   console.log(`download ${url}`)
-  const res = await fetch(url)
-  if (!res.ok || !res.body) throw new Error(`download failed with ${res.status}: ${url}`)
+  const offlineHint = `Without internet, download it elsewhere and put it at ${relative(ROOT, path)}`
+  let res: Response
+  try {
+    res = await fetch(url)
+  } catch (error) {
+    throw new Error(`can't reach ${url}. ${offlineHint}`, { cause: error })
+  }
+  if (!res.ok || !res.body) throw new Error(`download failed with ${res.status}: ${url}. ${offlineHint}`)
   // The DOM lib and @types/node each declare ReadableStream. They are the same at runtime.
   await pipeline(Readable.fromWeb(res.body as NodeReadableStream), createWriteStream(`${path}.part`))
   renameSync(`${path}.part`, path)

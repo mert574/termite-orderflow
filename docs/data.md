@@ -10,8 +10,19 @@ https://datasets.tardis.dev/v1/<exchange>/<dataType>/<YYYY>/<MM>/<DD>/<SYMBOL>.c
 ```
 
 We use `incremental_book_L2` and `trades` for fixtures and `book_snapshot_25`
-only to verify. We don't commit Tardis files or our converted files. The
-scripts rebuild them, and we haven't checked if Tardis allows sharing them.
+only to verify. The license allows internal use only, so Tardis files and our
+converted files never go in the repo. See `decisions.md`.
+
+Two gitignored folders hold everything:
+
+- `fixtures/tardis/<exchange>/<type>/<date>/<symbol>.csv.gz` raw downloads
+- `fixtures/data/<fixture>/<slice>/` converted `book.bin`, `trades.bin` and
+  `meta.json`
+
+The scripts use whatever is already in them and only download what is
+missing. For a dev environment without internet, copy both folders in.
+`fixtures/data` alone is enough for the demo and tests. `pnpm fixtures:verify`
+also needs the raw `book_snapshot_25` file.
 
 Sizes for Binance futures BTCUSDT on 2026-11-01:
 

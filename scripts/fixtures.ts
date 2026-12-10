@@ -1,12 +1,15 @@
-// Downloads Tardis CSV files and converts them to the binary fixture format.
+// Downloads Tardis CSV files to fixtures/tardis and converts them to the binary
+// fixture format in fixtures/data. Files already there are used as they are,
+// so a machine without internet works when those folders are copied in.
 //
 //   node scripts/fixtures.ts           every fixture and slice in fixtures/fixtures.json
-//   node scripts/fixtures.ts --full    also write the whole day (about 1GB per fixture)
+//   node scripts/fixtures.ts --full    also write the whole day (about 1.2GB per fixture)
 //   node scripts/fixtures.ts --only btcusdt-2026-11-01
+//   node scripts/fixtures.ts --force   convert again even when the output is there
 //
 // Each slice starts with a snapshot of the book at the slice start, so a reader
 // never needs the earlier part of the day.
-import { writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { OrderBook } from '../packages/core/src/book.ts'
 import { FLAG_ASK_OR_BUY, FLAG_SNAPSHOT, KIND_BOOK, KIND_TRADES } from '../packages/core/src/format.ts'
@@ -119,9 +122,17 @@ async function convertTrades(f: Fixture, path: string, list: Window[]): Promise<
   return outs
 }
 
+function converted(f: Fixture, w: Window): boolean {
+  const path = join(DATA_DIR, f.name, w.name, 'meta.json')
+  if (!existsSync(path)) return false
+  const meta = JSON.parse(readFileSync(path, 'utf8')) as { fromMs?: number; toMs?: number; priceScale?: number }
+  return meta.fromMs === w.fromMs && meta.toMs === w.toMs && meta.priceScale === f.priceScale
+}
+
 async function run(): Promise<void> {
   const args = process.argv.slice(2)
   const full = args.includes('--full')
+  const force = args.includes('--force')
   const onlyAt = args.indexOf('--only')
   const only = onlyAt >= 0 ? args[onlyAt + 1] : undefined
   const fixtures = loadManifest().filter((f) => only === undefined || f.name === only)
@@ -129,7 +140,13 @@ async function run(): Promise<void> {
 
   for (const f of fixtures) {
     const started = performance.now()
-    const list = windows(f, full)
+    // A slice whose meta.json matches is done. meta.json is written last, so a
+    // stopped run never leaves a slice that looks done.
+    const list = windows(f, full).filter((w) => force || !converted(f, w))
+    if (list.length === 0) {
+      console.log(`${f.name}: up to date`)
+      continue
+    }
     const [bookPath, tradesPath] = await Promise.all([download(f, 'incremental_book_L2'), download(f, 'trades')])
     console.log(`convert ${f.name}`)
     const [books, trades] = await Promise.all([convertBook(f, bookPath, list), convertTrades(f, tradesPath, list)])
