@@ -46,6 +46,10 @@ what is on the canvas.
 - Prices are scaled integers everywhere (`price * priceScale`). Never compare
   float prices.
 - Times in fixture files are ms offsets from the header `t0Ms`.
+- Tests and done-requirements never depend on timing, a GPU, Docker, a specific
+  machine or more than one browser. Check work counters, recorded GL calls and
+  pixel probes in software WebGL instead. See "How we check" in
+  `docs/roadmap.md`.
 - When a decision changes, update `docs/decisions.md` in the same change.
 - User docs in `apps/docs` change together with the public API in
   `packages/core/src/index.ts`.
