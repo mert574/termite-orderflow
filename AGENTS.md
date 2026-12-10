@@ -54,10 +54,64 @@ what is on the canvas.
 - User docs in `apps/docs` change together with the public API in
   `packages/core/src/index.ts`.
 
+## How to work
+
+- Understand the problem before you build. Read the code, the docs and earlier
+  decisions first. If you can't say what the problem is in one sentence, you
+  aren't ready to write code for it.
+- Keep a change small enough to review in one sitting. Delete before you add.
+  If it grows big, stop and propose a split.
+- Fix the cause. No workaround on top of a workaround. If the real fix is out
+  of scope, say so and suggest a follow-up.
+- Quality is not negotiable. Never hack around a failing test or a type error.
+  Fix the reason. Avoid ugly ternaries and nested nullable chains.
+- When a mistake shows up a second time, fix the system with a lint rule, a
+  type, a test or a hook. A note only helps if someone reads it at the right
+  moment.
+- Push back when something looks wrong, incomplete or unclear. Tell questions
+  apart from instructions, and ask when unsure.
+- When the same point gets pushed back on twice, stop making fixes and ask what
+  was missed.
+- Capture enough test output on the first run, about 100 lines or more. Don't
+  grep it down to one line and then run the suite again.
+
+## Show the work
+
+Put these checks in the reply, before the answer, so skipping one is visible.
+
+- **Architecture or storage advice.** Give at least two options with concrete
+  trade-offs, each citing code in this repo by `path:line`. If only one works,
+  say why the others don't, with citations.
+- **"Check", "verify", "does this match".** Quote the source pattern with
+  `path:line`, put the new code next to it and name each difference. If the
+  text doesn't match exactly, the answer is "doesn't match".
+- **Claims about how something works.** Trace the code path and cite it before
+  saying it runs in a worker, is cached or is the slow part. For profiling,
+  confirm the hook is on the real function in the live path. A hook that
+  records zero calls is on the wrong function.
+- **What you checked.** Say which parts you verified and which you didn't.
+- **Outcomes.** Report what changed for the user or the system. Lines, files or
+  agent counts are not progress.
+
 ## Writing style
 
-Docs, comments and commit messages use plain short sentences. No em-dashes.
-No marketing words. Say what the code does.
+Docs, code comments and commit messages all follow this.
+
+- Plain English, as an engineer who learned it as a second language would
+  write. Simple words, short sentences, no idioms. Drop any word picked to
+  sound clever.
+- No em-dashes. No Oxford comma (no comma before "and" or "or").
+- No "claim: elaboration" colon and no semicolon doing the same job. Use two
+  sentences, or fold the detail in with "that" or "where".
+- No "X, not Y" and no "not just X but Y". State the positive fact and stop.
+- No trailing tags like "..., the demo included". Start a new sentence.
+- Vary sentence length. Mix short ones in. Fragments are fine.
+- Describe what the code does, not an abstract model of it. "We add the key to
+  `failedKeys`" beats "the key is marked as failed".
+- No private jargon, no restating what the reader already has, and numbers only
+  when the claim needs them. Name a value once, then refer to it.
+- Cut the first draft. It is usually about twice as long as it needs to be.
+- No marketing words. No competitor names or prices in public files.
 
 ## Where to read more
 
