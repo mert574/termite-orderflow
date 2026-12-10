@@ -1,0 +1,13 @@
+[
+  {
+    "name": "btcusdt-2026-11-01",
+    "exchange": "binance-futures",
+    "symbol": "BTCUSDT",
+    "date": "2026-11-01",
+    "priceScale": 10,
+    "slices": [
+      { "name": "0000-0030", "from": "00:00", "to": "00:30" },
+      { "name": "1800-1830", "from": "18:00", "to": "18:30" }
+    ]
+  }
+]
