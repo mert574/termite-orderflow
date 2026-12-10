@@ -4,7 +4,7 @@ Newest at the bottom. When one changes, edit it in place and say why.
 
 ## Own chart engine, no lightweight-charts
 
-The product is a Bookmap or TradingLite style view. Heatmap, best bid and ask,
+The product is an order flow view. Heatmap, best bid and ask,
 trade bubbles, later candles and footprint. lightweight-charts counts time in
 bar indexes, but a heatmap needs continuous time. Its plugins draw with
 Canvas2D on the main thread, and it shows a TradingView logo unless you add
@@ -33,7 +33,7 @@ renderer and it looks like a real market, which a generator only gets close to.
 A seeded generator comes later, for multi-week ranges and extreme sizes, tuned
 against Tardis days.
 
-## Scope matches TradingLite's chart, without scripting
+## Full order flow chart scope, without scripting
 
 Heatmap, bubbles, candles, footprint, volume profile, TPO, indicator panes and
 drawing tools are library work. Layouts, alerts, accounts and a scripting
@@ -42,8 +42,23 @@ for now. A JS indicator API covers most of it.
 
 ## MIT license
 
-The free, open renderer is the whole point next to paid ones, so the license
-should not get in the way.
+The renderer is meant to be free and open, so the license should not get in
+the way.
+
+## Bring your own data
+
+The library draws data the user passes in. It has no exchange adapters, no
+WebSocket clients and no market data. Users connect to their own sources and
+feed snapshots, updates and trades through the API. Tests and the hosted demo
+use generated data.
+
+## Tardis data stays private
+
+Tardis's license allows internal use, including writing and testing code, but
+not sharing the data in any form, converted slices included (terms clauses 9.2
+and 9.3). So Tardis files never go in the repo or a public demo. Each developer
+downloads their own copy or uploads it to their dev environment. Committed
+tests and anything public use the synthetic generator.
 
 ## User docs ship as an MCP server
 

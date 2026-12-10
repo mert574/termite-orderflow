@@ -73,18 +73,15 @@ The first release worth telling people about.
   ring buffer texture. Loaded history and the live stream join with no gap and
   no double column.
 - **Depth profile.** The current book as a bar chart on the right edge, updated
-  with every update, the way Bookmap shows it.
+  with every update.
 - **Long sessions.** A memory cap. The oldest data is merged into coarser levels
   and then dropped, so a tab can stay open for a week.
 - **Robustness.** Survives WebGL context loss (sleep, GPU reset, too many tabs)
   and rebuilds the GPU state. Works on HiDPI screens and when moved between
   screens with different pixel ratios.
 - **Color.** Contrast and gamma at runtime, several color ramps, a legend.
-- **Feeds package.** `termite-orderflow-feeds` with Binance, Bybit and OKX
-  WebSocket adapters. They handle resync after a dropped message, which is
-  where most hand-written order book code goes wrong.
-- **Hosted demo.** The docs site on GitHub Pages with a live BTC heatmap and a
-  replay of each fixture day.
+- **Hosted demo.** The docs site on GitHub Pages with a replay of synthetic
+  data, so it needs no data source and no license.
 
 Done when:
 - A scripted pan and zoom over four weeks of synthetic data does the same frame
@@ -95,9 +92,7 @@ Done when:
 - A simulated week of live updates (replayed fast in a test). Kept bytes stop
   growing once the memory cap is reached and stay under it.
 - History and live join tests. No missing and no duplicate column at the seam,
-  checked on recorded feed data with a gap.
-- Feed adapters replay recorded exchange messages, including a dropped message,
-  and end with the same book as the exchange snapshot.
+  checked on generated data with a gap.
 - A forced context loss (`WEBGL_lose_context`) during a replay. After restore
   the pixel probes give the same answers as before.
 - Pixel probes for a known wall, the empty area at the spread and the bid and
@@ -106,31 +101,32 @@ Done when:
 
 ## Check demand
 
-Before milestone 2, launch 0.1 properly. A Show HN post, r/algotrading, crypto
-dev Discords, and a page that shows the live demo next to what the paid
-libraries charge for the same view.
+Before milestone 2, launch 0.1 properly. A Show HN post, r/algotrading and
+crypto dev Discords, each pointing at the hosted demo.
 
 Look at it 4 weeks later. Signals that count are issues from people we don't
 know, npm downloads that don't come from CI, and anyone building something
 with it. If there are none, change the plan before writing more features. Stars
 alone don't count.
 
-## 2. Trades and many exchanges (0.2)
+## 2. Trades and many sources (0.2)
 
 - Trade bubbles, area by volume, color by side, instanced circles.
 - Zoomed out, trades merge per cell. Filter by minimum size.
-- Liquidations as their own markers, from Tardis `liquidations` and the feeds.
-- **Aggregated book.** Merge the books of several exchanges into one heatmap.
-  Each exchange has its own tick size and contract size, so everything maps to
-  one price grid and one unit first. Per exchange toggles.
-- Trade tooltip with price, size, side, time and exchange.
+- Liquidations as their own markers.
+- **Aggregated book.** The user passes several books (for example one per
+  venue) and the chart merges them into one heatmap. Each source declares its
+  tick size and size multiplier, so everything maps to one price grid and one
+  unit first. Per source toggles.
+- Trade tooltip with price, size, side, time and source.
 
 Done when:
-- With the fixture day's 1.19M trades loaded, the number of bubbles drawn per
-  frame depends only on the visible range. Zoomed out it is capped by merging.
+- With 1M generated trades loaded, the number of bubbles drawn per frame
+  depends only on the visible range. Zoomed out it is capped by merging.
 - Merged bubbles keep total volume per cell, exactly, in a unit test.
-- The aggregated grid equals the sum of the single exchange grids, exactly.
-- Unit conversion tests for each supported exchange's tick and contract size.
+- The aggregated grid equals the sum of the single source grids, exactly.
+- Sources with different tick sizes and size multipliers map to the right rows
+  and units, in unit tests.
 
 ## 3. Candles, panes and many charts (0.3)
 
@@ -151,7 +147,7 @@ Done when:
 - A live tick updates each indicator in constant work. The counter of history
   bars touched per tick stays at 0.
 - Indicator values match a reference implementation (for example TA-Lib) to
-  1e-9 on the fixture days.
+  1e-9 on generated data.
 - 16 charts on one page create exactly one WebGL context. Pixel probes on two
   charts show synced crosshairs.
 
@@ -175,8 +171,7 @@ Done when:
 
 ## 5. Liquidity analytics (0.5)
 
-A renderer only draws data. These features answer questions about it. The
-libraries we looked at don't offer them.
+A renderer only draws data. These features answer questions about it.
 
 - **Wall tracking.** Find large resting levels and follow each one over its
   life. When it appeared, how big it got, and how it ended (pulled, eaten by
@@ -186,9 +181,10 @@ libraries we looked at don't offer them.
 - **Liquidity delta.** Size added and removed per side over time, as a pane.
 - **Iceberg hint.** Trades at a level that are bigger than its visible size.
 
-Done when: on hand-labeled events from the fixture days, wall tracking finds at
-least 90% of walls over a size threshold and has under 10% false endings. The
-labels live in the repo next to the fixtures.
+Done when: on generated data, wall tracking finds at least 90% of the walls the
+generator placed over a size threshold and has under 10% wrong endings. The
+generator knows every wall it placed and how it ended, so the labels come for
+free and nothing from Tardis goes in the repo.
 
 ## 6. Tools and API (1.0)
 
@@ -219,6 +215,6 @@ their existing tests still pass. That proves the APIs are enough.
 ## Not planned
 
 - A scripting language. The JS indicator API covers it.
-- Market data. The library draws data you bring, and the feeds package only
-  connects to public exchange streams.
+- Market data or exchange adapters. You bring your own data and pass it in
+  through the API. See `decisions.md`.
 - Compatibility with lightweight-charts plugins. See `decisions.md`.
