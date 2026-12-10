@@ -1,0 +1,27 @@
+{
+  "name": "termite-orderflow-workspace",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter demo dev",
+    "docs:dev": "pnpm --filter docs dev",
+    "mcp": "pnpm --filter termite-orderflow-mcp build && node packages/mcp/dist/bin.js",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "tsc -p .",
+    "fixtures": "node scripts/fixtures.ts",
+    "fixtures:verify": "node scripts/verify-fixture.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "playwright": "^1.65.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

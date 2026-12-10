@@ -1,0 +1,11 @@
+node_modules
+dist
+.DS_Store
+*.log
+apps/docs/.vitepress/cache
+apps/docs/.vitepress/dist
+
+# Raw downloads and converted fixture files. The scripts rebuild them.
+fixtures/.cache
+fixtures/data
+screenshot.png
