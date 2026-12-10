@@ -1,0 +1,21 @@
+{
+  "name": "termite-orderflow-mcp",
+  "version": "0.0.0",
+  "description": "MCP server with the termite-orderflow docs for coding agents",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "termite-orderflow-mcp": "dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}
