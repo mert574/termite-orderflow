@@ -1,0 +1,16 @@
+{
+  "name": "termite-orderflow",
+  "version": "0.0.0",
+  "description": "Order flow charts for the browser, drawn with WebGL2",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "exports": {
+    ".": "./dist/termite-orderflow.js"
+  },
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run"
+  }
+}
